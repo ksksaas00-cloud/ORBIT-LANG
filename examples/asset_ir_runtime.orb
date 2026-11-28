@@ -1,0 +1,36 @@
+// ORBIT IR REV8 regression: asset lifecycle without requiring a graphics window.
+fn main() -> int {
+    let mesh = og3d_asset.Create();
+    og3d_asset.SetName(mesh, "ir_runtime_mesh");
+    og3d_asset.AddVertex(mesh, -1, -1, 0);
+    og3d_asset.AddVertex(mesh, 1, -1, 0);
+    og3d_asset.AddVertex(mesh, 0, 1, 0);
+    og3d_asset.AddTriangle(mesh, 0, 1, 2);
+    og3d_asset.SetColor(mesh, 60, 180, 255);
+
+    if (!og3d_asset.Save(mesh, "asset_ir_runtime_test.orbasset")) {
+        return 1;
+    }
+    if (!og3d_asset.Validate("asset_ir_runtime_test.orbasset")) {
+        return 2;
+    }
+
+    let loaded = og3d_asset.Load("asset_ir_runtime_test.orbasset");
+    let instance = og3d_asset.Spawn(loaded, 0, 0, 8);
+    og3d_asset.SetPosition(instance, 1, 2, 3);
+    og3d_asset.SetRotation(instance, 10, 20, 30);
+    og3d_asset.SetScale(instance, 2, 2, 2);
+    og3d_asset.SetVisible(instance, false);
+    og3d_asset.SetVisible(instance, true);
+
+    let vertices = og3d_asset.VertexCount(loaded);
+    let triangles = og3d_asset.TriangleCount(loaded);
+    let assets = og3d_asset.AssetCount();
+    let instances = og3d_asset.InstanceCount();
+
+    og3d_asset.Remove(instance);
+    og3d_asset.Unload(loaded);
+    og3d_asset.Unload(mesh);
+
+    return vertices + triangles + assets + instances;
+}

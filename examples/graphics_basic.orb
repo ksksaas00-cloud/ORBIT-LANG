@@ -1,0 +1,17 @@
+fn main() -> int {
+    let window: int = gfx_window("ORBIT Graphics 0.6", 800, 600);
+
+    while (gfx_poll(window)) {
+        gfx_clear(window, 18, 20, 30);
+
+        gfx_rect(window, 100, 100, 220, 160, 255, 80, 80);
+        gfx_rect(window, 380, 120, 140, 140, 60, 170, 255);
+        gfx_rect(window, 280, 340, 240, 90, 100, 220, 130);
+
+        gfx_present(window);
+        gfx_delay(16);
+    }
+
+    gfx_close(window);
+    return 0;
+}

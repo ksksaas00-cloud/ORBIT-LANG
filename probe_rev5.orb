@@ -1,0 +1,81 @@
+// probe_rev5.orb — тест НОВЫХ возможностей REV5.
+//
+// Что проверяем (всё — из списка изменений REV5):
+//   1. struct + массив в поле: распространение типа    (главный фикс)
+//   2. get(arr, i) в IR                               (добавлен)
+//   3. to_string в IR                                 (добавлен)
+//   4. write_text в IR                                (добавлен)
+//   5. Функция, принимающая Chunk, объявлена ДО main  (частный случай фикса)
+//   6. for-in по полю структуры после set             (наш вопрос A/B)
+//
+// НЕ используем пустой [] — в REV5 он даёт понятную ошибку,
+// но всё ещё не работает. Массивы рождаются только литералами.
+//
+// Запуск:
+//   orbitc run probe_rev5.orb    # эталон семантики
+//   orbitc ir  probe_rev5.orb    # компиляция + дамп
+
+// --- ПУНКТ 5: consume() принимает Chunk и объявлен ДО main.
+// Ровно тот случай, который автор называет особо исправленным. ---
+fn consume(c: Chunk) -> int {
+    var total = 0;
+    for (h in c.heights) {
+        total = total + h;
+    }
+    return total;
+}
+
+struct Chunk {
+    cx: int,
+    cz: int,
+    heights: array
+}
+
+fn build(cx: int, cz: int) -> Chunk {
+    var c = Chunk { cx: cx, cz: cz, heights: [0, 0, 0, 0] };
+    var i = 0;
+    while (i < 4) {
+        set(c.heights, i, cx * 10 + i);
+        i = i + 1;
+    }
+    return c;
+}
+
+fn main() -> int {
+    // --- ПУНКТЫ 1 и 6: struct + массив в поле + set + for-in ---
+    var world = [build(1, 0), build(2, 0), build(3, 0)];
+
+    var total = 0;
+    for (ch in world) {
+        total = total + consume(ch);
+    }
+    print(total);        // 10+11+12+13 + 20+21+22+23 + 30+31+32+33 = 258
+
+    // --- ПУНКТ 2: get() — добавлен в lowering в REV5 ---
+    var c = build(7, 0);
+    print(get(c.heights, 0));   // 70
+    print(get(c.heights, 3));   // 73
+
+    // --- ПУНКТ 3: to_string — добавлен в lowering в REV5 ---
+    print(to_string(get(c.heights, 2)));   // "72"
+
+    // --- ПУНКТ 4: write_text — добавлен в lowering в REV5 ---
+    // Сигнатура предполагаемая: (путь, содержимое).
+    // Если парсер ругнётся — это и будет точная подпись функции.
+    write_text("heights.txt", to_string(258));
+
+    print(len(world));   // 3
+    return 0;
+}
+
+// ИСХОДЫ:
+//   всё проходит        -> REV5 закрыл весь массивный стек. Финальный
+//                          генератор мира пишется на struct + Chunk,
+//                          как и задумывалось изначально.
+//   падает на consume   -> пункт 5 (порядок объявлений) не покрывает
+//                          for-in по полю. Значит A/B всё ещё открыт.
+//   падает на get       -> lowering добавлен, но не работает.
+//   падает на to_string -> то же.
+//   падает на write_text-> сигнатура угадана неверно; смотреть ошибку
+//                          парсера, там будет точная форма вызова.
+//   падает на []        -> регрессия: литералы сломались.

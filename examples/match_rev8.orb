@@ -1,0 +1,17 @@
+fn main() -> int {
+    let status: int = 2;
+    match (status) {
+        1 => { print("starting"); }
+        2 => { print("running"); }
+        3 => { print("stopped"); }
+        _ => { print("unknown status"); }
+    }
+
+    let cmdName: string = "build";
+    match (cmdName) {
+        "run" => { print("launching"); }
+        "build" => { print("compiling"); }
+        _ => { print("unsupported command"); }
+    }
+    return 0;
+}

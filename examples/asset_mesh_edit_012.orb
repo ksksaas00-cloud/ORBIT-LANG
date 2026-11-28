@@ -1,0 +1,26 @@
+// ORBIT LANG 0.7.12-dev revision 2 — clone and edit reusable mesh data.
+fn main() -> int {
+    let source = og3d_asset.Create();
+    og3d_asset.SetName(source, "source_mesh");
+    og3d_asset.AddVertex(source, -1, -1, 0);
+    og3d_asset.AddVertex(source, 1, -1, 0);
+    og3d_asset.AddVertex(source, 0, 1, 0);
+    og3d_asset.AddTriangle(source, 0, 1, 2);
+
+    let edited = og3d_asset.Clone(source);
+    og3d_asset.SetName(edited, "edited_mesh");
+    og3d_asset.SetVertex(edited, 1, 1.5, -1, 0);
+
+    let source_vertices = og3d_asset.VertexCount(source);
+    let source_triangles = og3d_asset.TriangleCount(source);
+    let edited_vertices = og3d_asset.VertexCount(edited);
+    let edited_triangles = og3d_asset.TriangleCount(edited);
+
+    // The source remains unchanged when the clone is edited.
+    og3d_asset.Clear(edited);
+    og3d_asset.AddVertex(edited, 0, 0, 0);
+
+    og3d_asset.Unload(edited);
+    og3d_asset.Unload(source);
+    return source_vertices + source_triangles + edited_vertices + edited_triangles;
+}

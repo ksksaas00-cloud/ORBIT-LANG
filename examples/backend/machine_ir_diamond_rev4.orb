@@ -1,0 +1,9 @@
+fn choose(flag: bool) -> int {
+    var value: int = 10;
+    if (flag) {
+        value = 20;
+    } else {
+        value = 30;
+    }
+    return value;
+}

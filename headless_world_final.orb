@@ -1,0 +1,42 @@
+struct Chunk {
+    cx: int,
+    cz: int,
+    heights: array
+}
+
+fn build_chunk(cx: int, cz: int) -> Chunk {
+    var c = Chunk {
+        cx: cx,
+        cz: cz,
+        heights: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+    };
+    var i = 0;
+    while (i < 16) {
+        let h = floor(sin(to_float(cx * 10 + i)) * 64.0 + cos(to_float(cz * 10 + i)) * 64.0 + 127.0);
+        set(c.heights, i, to_int(h));
+        i = i + 1;
+    }
+    return c;
+}
+
+fn main() -> int {
+    let c1 = build_chunk(0, 0);
+    let c2 = build_chunk(1, 0);
+
+    var all_heights = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+    var idx = 0;
+    for (h in c1.heights) {
+        set(all_heights, idx, h);
+        idx = idx + 1;
+    }
+
+    let first = get(c2.heights, 0);
+    let s = to_string(first);
+    write_text("world_dump.txt", s);
+
+    for (v in all_heights) {
+        print(v);
+    }
+    print(42);
+    return 0;
+}

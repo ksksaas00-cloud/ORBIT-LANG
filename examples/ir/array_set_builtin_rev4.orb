@@ -1,0 +1,5 @@
+fn main() -> int {
+    var values: array = [4, 5, 6];
+    set(values, 1, 42);
+    return values[1];
+}

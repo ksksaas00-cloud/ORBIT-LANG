@@ -1,0 +1,4 @@
+format=ORBIT_APP
+name=ORBIT AI
+version=0.1.0
+entry=main.orb

@@ -1,0 +1,27 @@
+// ORBIT ASSET ENGINE 0.1 — create, save, load and draw a reusable mesh.
+fn main() -> int {
+let window = og_window.create("ORBIT ASSET ENGINE 0.1", 900, 650);
+let mesh = og3d_asset.Create();
+    og3d_asset.SetName(mesh, "blue_triangle");
+og3d_asset.AddVertex(mesh, -1, -1, 0);
+og3d_asset.AddVertex(mesh, 1, -1, 0);
+og3d_asset.AddVertex(mesh, 0, 1, 0);
+og3d_asset.AddTriangle(mesh, 0, 1, 2);
+og3d_asset.SetColor(mesh, 60, 180, 255);
+og3d_asset.Save(mesh, "triangle.orbasset");
+let loaded = og3d_asset.Load("triangle.orbasset");
+let instance = og3d_asset.Spawn(loaded, 0, 0, 8);
+og3d_asset.SetScale(instance, 2, 2, 2);
+og3d_asset.SetRotation(instance, 0, 0, 0);
+while (og_window.poll(window)) {
+    og_window.clear(window, 12, 16, 28);
+    og3d_asset.Draw(window, instance);
+    og_window.present(window);
+    og_window.delay(16);
+}
+og3d_asset.Remove(instance);
+og3d_asset.Unload(loaded);
+og3d_asset.Unload(mesh);
+og_window.close(window);
+    return 0;
+}

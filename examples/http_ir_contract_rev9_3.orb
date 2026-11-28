@@ -1,0 +1,8 @@
+fn main() -> int {
+    let url: string = "http://127.0.0.1:1234/v1/models";
+    let response: string = http_get(url);
+    let payload: string = "{\"prompt\":\"ORBIT\"}";
+    let posted: string = http_post("http://localhost:1234/v1/completions", payload);
+    print(len(response), len(posted));
+    return 0;
+}

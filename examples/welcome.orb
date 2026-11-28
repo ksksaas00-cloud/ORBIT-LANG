@@ -1,0 +1,23 @@
+import std.io;
+
+fn main() -> int {
+    print("================================");
+    print("       WELCOME TO ORBIT");
+    print("================================");
+
+    print("ORBIT LANG 0.3");
+    print("Compiler: orbitc");
+    print("Platform: Windows 11");
+
+    print("");
+    print("Hello, World!");
+    print("My own programming language!");
+
+    let name: string = "ORBIT LANG";
+    var version: int = 3;
+    print("Name:", name);
+    print("Version:", version);
+    print("Math test:", 2 + 3 * 4);
+
+    return 0;
+}

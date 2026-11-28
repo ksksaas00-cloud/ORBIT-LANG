@@ -1,0 +1,14 @@
+// ORBIT APP ENGINE 0.2 — standalone window demo
+fn main() -> int {
+    let window: int = og_window.create("ORBIT APP ENGINE 0.2", 900, 600);
+
+    while (og_window.poll(window)) {
+        og_window.clear(window, 12, 18, 32);
+        og_window.rect(window, 120, 120, 260, 150, 35, 140, 255);
+        og_window.present(window);
+        og_window.delay(16);
+    }
+
+    og_window.close(window);
+    return 0;
+}

@@ -1,0 +1,16 @@
+// ORBIT LANG 0.7.1-dev — standard library demo
+
+command greet(name: string) {
+    print("Hello, " + upper(name) + "!");
+}
+
+fn main() -> int {
+    greet("orbit");
+    print("sqrt(144) =", sqrt(144));
+    print("2^8 =", pow(2, 8));
+    print("length =", len("ORBIT LANG"));
+    print("replace =", replace("ORBIT 0.6", "0.6", "0.7"));
+    print("random =", random_int(1, 10));
+    print("clock =", clock_ms(), "ms");
+    return 0;
+}

@@ -1,0 +1,25 @@
+fn main() -> int {
+    let text = trim("  ORBIT  ");
+    print(text);
+    print(len(text));
+
+    let parts = split("alpha,beta,gamma", ",");
+    print(len(parts));
+    print(join(parts, " | "));
+    print(reverse("ORBIT"));
+
+    let values = [10, 20, 30];
+    insert(values, 1, 15);
+    print(has(values, 1));
+    print(get(values, 1));
+    remove(values, 1);
+    print(len(values));
+
+    write_text("rev9_runtime_parity.tmp", "ORBIT IR runtime");
+    append_text("rev9_runtime_parity.tmp", " works");
+    print(file_exists("rev9_runtime_parity.tmp"));
+    print(read_text("rev9_runtime_parity.tmp"));
+    file_delete("rev9_runtime_parity.tmp");
+
+    return 0;
+}

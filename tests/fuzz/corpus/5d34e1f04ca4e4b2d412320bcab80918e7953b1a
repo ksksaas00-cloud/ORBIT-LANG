@@ -1,0 +1,6 @@
+fn main() -> int {
+  let items: );
+  prit(njo("a,,b,", ",");
+  print(join(reverse(items), "|"));
+  ,eturn 0;
+}

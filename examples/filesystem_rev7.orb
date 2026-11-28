@@ -1,0 +1,44 @@
+fn main() -> int {
+    print("ORBIT LANG REV7 | FILESYSTEM AND PATHS");
+
+    make_dir("rev7_demo/data");
+
+    let lines: array = [
+        "ORBIT LANG 0.7.12-dev",
+        "REV7 filesystem tools",
+        "Привет, ORBIT!"
+    ];
+
+    write_lines("rev7_demo/data/info.txt", lines);
+
+    let loaded: array = read_lines("rev7_demo/data/info.txt");
+    print("Lines:", len(loaded));
+    print("Second line:", get(loaded, 1));
+    print("UTF-8 line:", get(loaded, 2));
+
+    print("Is file:", is_file("rev7_demo/data/info.txt"));
+    print("Is directory:", is_dir("rev7_demo/data"));
+
+    let entries: array = list_dir("rev7_demo/data");
+    print("Directory entries:", len(entries));
+    print("Entry:", get(entries, 0));
+
+    print("Filename:", path_filename("rev7_demo/data/info.txt"));
+    print("Stem:", path_stem("rev7_demo/data/info.txt"));
+    print("Extension:", path_extension("rev7_demo/data/info.txt"));
+    print("Parent:", path_parent("rev7_demo/data/info.txt"));
+    print("Joined:", path_join("rev7_demo", "data/../data/info.txt"));
+    print("Absolute:", path_is_absolute(path_absolute("rev7_demo")));
+
+    copy_file("rev7_demo/data/info.txt", "rev7_demo/data/copy.txt");
+    rename_path("rev7_demo/data/copy.txt", "rev7_demo/data/renamed.txt");
+    print("Copied and renamed:", file_exists("rev7_demo/data/renamed.txt"));
+
+    file_delete("rev7_demo/data/renamed.txt");
+    file_delete("rev7_demo/data/info.txt");
+    file_delete("rev7_demo/data");
+    file_delete("rev7_demo");
+
+    print("REV7 filesystem demo complete.");
+    return 0;
+}

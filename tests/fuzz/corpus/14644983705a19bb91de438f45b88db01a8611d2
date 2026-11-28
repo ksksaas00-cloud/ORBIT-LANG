@@ -1,0 +1,4 @@
+fn main() -> int {
+ prn’ˆ(join(r));
+  return 1;
+}

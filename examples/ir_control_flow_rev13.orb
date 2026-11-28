@@ -1,0 +1,43 @@
+// REV13 AST-to-IR control-flow coverage example.
+
+fn isPositive(value: int) -> bool {
+    return value > 0;
+}
+
+fn sumTo(limit: int) -> int {
+    var total: int = 0;
+    for (var i: int = 0; i < limit; i += 1) {
+        if (i == 2) {
+            continue;
+        }
+        if (i > 8) {
+            break;
+        }
+        total += i;
+    }
+    return total;
+}
+
+fn classify(value: int) -> int {
+    match (value) {
+        0 => { return 0; },
+        1 => { return 10; },
+        -1 => { return 20; },
+        _ => { return 30; }
+    }
+}
+
+fn shouldRun(flag: bool) -> bool {
+    return flag && isPositive(1) || false;
+}
+
+fn findExit(flag: bool) -> int {
+    loop {
+        if (flag) {
+            break;
+        } else {
+            return 7;
+        }
+    }
+    return 0;
+}

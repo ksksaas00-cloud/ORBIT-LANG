@@ -1,0 +1,20 @@
+// ORBIT LANG 0.7.12-dev — REV14.1
+// Arrays, indexing, mutation, length and for-in.
+
+fn main() -> int {
+    var scores: array = [42, 7, 19, 31];
+    scores[1] = 15;
+
+    var total: int = 0;
+    for (score in scores) {
+        total += score;
+    }
+
+    print("Scores:", scores);
+    print("Count:", len(scores));
+    print("Total:", total);
+
+    let matrix: array = [[1, 2], [3, 4]];
+    print("Rows:", len(matrix));
+    return 0;
+}

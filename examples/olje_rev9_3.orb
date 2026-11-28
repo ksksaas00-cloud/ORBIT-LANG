@@ -1,0 +1,15 @@
+fn main() -> int {
+    let raw: string = "{\"name\":\"ORBIT\",\"version\":9.3,\"active\":true,\"tags\":[\"lang\",\"compiler\"],\"meta\":{\"stage\":\"IR\"}}";
+    let parsed: string = olje_parse(raw);
+    print(olje_valid(raw));
+    print(olje_get_string(parsed, "name"));
+    print(olje_get_number(parsed, "version"));
+    print(olje_get_bool(parsed, "active"));
+    print(olje_get_array(parsed, "tags"));
+    print(olje_get_object(parsed, "meta"));
+    let changed: string = olje_set(parsed, "version", "9.3");
+    let removed: string = olje_remove(changed, "active");
+    print(olje_stringify(removed));
+    print(olje_valid("{broken"));
+    return 0;
+}

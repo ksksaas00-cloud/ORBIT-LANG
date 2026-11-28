@@ -1,0 +1,52 @@
+// ORBIT AI CONNECT 0.1
+// Local-only chat client for LM Studio OpenAI-compatible API.
+
+fn main() -> int {
+    print("========================================");
+    print("          ORBIT AI CONNECT 0.1");
+    print("========================================");
+    print("Checking LM Studio at localhost:1234...");
+
+    let models: string = http_get("http://127.0.0.1:1234/v1/models");
+    if (models == "") {
+        print("Could not read the model list.");
+        print("Start the LM Studio local server on port 1234.");
+        return 1;
+    }
+
+    print("Available model information:");
+    print(models);
+    print("Copy the model id from the list and paste it below.");
+    print("Model id:");
+    let model: string = input();
+    if (model == "") {
+        print("No model id supplied.");
+        return 1;
+    }
+
+    var messages: string = "{\"role\":\"system\",\"content\":\"You are ORBIT AI, a helpful assistant running locally. Reply in the user's language.\"}";
+    print("Connected. Type /exit to close the chat.");
+    while (true) {
+        print("");
+        print("you>");
+        let prompt: string = input();
+        if (prompt == "/exit") { break; }
+        if (prompt == "") { continue; }
+
+        messages = messages + ", {\"role\":\"user\",\"content\":\"" + json_escape(prompt) + "\"}";
+        let payload: string = "{\"model\":\"" + json_escape(model) + "\",\"messages\":[" + messages + "],\"temperature\":0.7,\"stream\":false}";
+        print("ORBIT AI is thinking...");
+        let response: string = http_post("http://127.0.0.1:1234/v1/chat/completions", payload);
+        let answer: string = json_get_string(response, "content");
+        if (answer == "") {
+            print("The API did not return a message. Raw response:");
+            print(response);
+        } else {
+            print("ORBIT AI>");
+            print(answer);
+            messages = messages + ", {\"role\":\"assistant\",\"content\":\"" + json_escape(answer) + "\"}";
+        }
+    }
+    print("ORBIT AI session closed.");
+    return 0;
+}

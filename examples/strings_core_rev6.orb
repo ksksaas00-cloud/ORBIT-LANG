@@ -1,0 +1,20 @@
+// ORBIT LANG CORE 0.7.11 — REV6 string and character helpers
+fn main() -> int {
+    let phrase: string = "  Привет, ORBIT!  ";
+
+    print(trim(phrase));
+    print(trim_start(phrase));
+    print(trim_end(phrase));
+
+    print(upper("Привет, ёж!"));
+    print(lower("ПРИВЕТ, ЁЖ!"));
+
+    print(last_index_of("абаба", "ба"));
+    print(is_alpha("Привет"));
+    print(is_digit("١٢٣"));
+    print(is_alnum("ORBIT42"));
+    print(is_ascii("ORBIT42"));
+    print(is_whitespace("  "));
+
+    return 0;
+}

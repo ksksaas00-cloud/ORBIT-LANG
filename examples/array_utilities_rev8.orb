@@ -1,0 +1,26 @@
+// ORBIT LANG 0.7.12-dev — REV8 Stage 4
+// Search arrays and create sorted copies.
+
+fn show_numbers(values: array) {
+    print(join(values, ", "));
+}
+
+fn main() -> int {
+    let scores: array = [42, 7, 19, 7, 31];
+    let ordered_scores: array = array_sort(scores);
+
+    print("Original scores:");
+    show_numbers(scores);
+    print("Sorted copy:");
+    show_numbers(ordered_scores);
+
+    print("First index of 19:");
+    print(array_find(scores, 19));
+    print("Missing value:");
+    print(array_find(scores, 100));
+
+    let names: array = ["Mira", "Alex", "Nora"];
+    print("Sorted names:");
+    print(join(array_sort(names), ", "));
+    return 0;
+}

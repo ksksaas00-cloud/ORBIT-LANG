@@ -1,0 +1,12 @@
+fn main() -> int {
+    let a = og3d_asset.Create();
+    let b = og3d_asset.Clone(a);
+    og3d_asset.AddVertex(b, 0, 0, 0);
+    og3d_asset.SetVertex(b, 0, 1, 2, 3);
+    let vertices = og3d_asset.VertexCount(b);
+    let triangles = og3d_asset.TriangleCount(b);
+    og3d_asset.Clear(b);
+    og3d_asset.Unload(b);
+    og3d_asset.Unload(a);
+    return vertices + triangles;
+}

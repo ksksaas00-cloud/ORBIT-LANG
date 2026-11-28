@@ -1,0 +1,10 @@
+fn main() -> int {
+    let values: array = array();
+    push(values, 12);
+    let item = pop(values);
+    let angle: float = sin(0.5) + cos(0.25);
+    let whole: int = floor(angle);
+    let converted: float = to_float(whole);
+    print("ORBIT IR 0.4", converted, item);
+    return len(values);
+}

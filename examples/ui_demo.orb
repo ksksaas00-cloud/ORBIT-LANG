@@ -1,0 +1,32 @@
+import ui;
+
+fn main() -> int {
+    let window: int = og_window.create("ORBIT UI 0.1", 800, 520);
+    var enabled: bool = true;
+    var progress: int = 64;
+    var clicks: int = 0;
+
+    while (og_window.poll(window)) {
+        og_window.clear(window, 16, 22, 34);
+        ui_panel(window, 36, 32, 728, 456, "ORBIT STUDIO - UI TOOLKIT");
+        ui_label(window, 62, 92, "Immediate-mode controls built with ORBIT LANG");
+        enabled = ui_checkbox(window, 62, 142, enabled, "Enable preview");
+        ui_label(window, 62, 202, "Build progress");
+        ui_progress(window, 62, 224, 420, 16, progress);
+        if (ui_button(window, 62, 278, 190, 44, "Build project")) {
+            clicks += 1;
+            progress += 8;
+            if (progress > 100) { progress = 0; }
+        }
+        if (ui_button(window, 270, 278, 190, 44, "Reset progress")) {
+            progress = 0;
+        }
+        if (enabled) { ui_label(window, 62, 360, "Preview: enabled"); }
+        else { ui_label(window, 62, 360, "Preview: disabled"); }
+        ui_label(window, 62, 402, "Build button clicks: " + to_string(clicks));
+        og_window.present(window);
+        og_window.delay(16);
+    }
+    og_window.close(window);
+    return 0;
+}

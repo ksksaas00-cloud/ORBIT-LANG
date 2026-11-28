@@ -1,0 +1,49 @@
+// ORBIT UI 0.1 — lightweight immediate-mode widgets for og_window windows.
+// Call widgets between og_window.clear(...) and og_window.present(...).
+
+fn ui_label(window: int, x: int, y: int, value: string) {
+    og_window.text(window, x, y, value, 225, 232, 245);
+}
+
+fn ui_panel(window: int, x: int, y: int, width: int, height: int, title: string) {
+    og_window.rect(window, x, y, width, height, 28, 36, 52);
+    og_window.rect(window, x, y, width, 34, 48, 66, 92);
+    og_window.text(window, x + 12, y + 11, title, 245, 248, 255);
+}
+
+fn ui_button(window: int, x: int, y: int, width: int, height: int, label: string) -> bool {
+    let mouse_x: int = og_input.mouse_x(window);
+    let mouse_y: int = og_input.mouse_y(window);
+    let hovered: bool = mouse_x >= x && mouse_x <= x + width && mouse_y >= y && mouse_y <= y + height;
+    if (hovered) {
+        og_window.rect(window, x, y, width, height, 65, 125, 210);
+    } else {
+        og_window.rect(window, x, y, width, height, 48, 86, 145);
+    }
+    og_window.text(window, x + 12, y + (height - 8) / 2, label, 255, 255, 255);
+    return hovered && og_input.mouse_pressed(window, 1);
+}
+
+fn ui_checkbox(window: int, x: int, y: int, checked: bool, label: string) -> bool {
+    og_window.rect(window, x, y, 18, 18, 75, 92, 118);
+    if (checked) {
+        og_window.rect(window, x + 4, y + 4, 10, 10, 100, 190, 135);
+    }
+    og_window.text(window, x + 28, y + 4, label, 225, 232, 245);
+    let mouse_x: int = og_input.mouse_x(window);
+    let mouse_y: int = og_input.mouse_y(window);
+    let hovered: bool = mouse_x >= x && mouse_x <= x + 180 && mouse_y >= y && mouse_y <= y + 22;
+    if (hovered && og_input.mouse_pressed(window, 1)) {
+        if (checked) { return false; }
+        return true;
+    }
+    return checked;
+}
+
+fn ui_progress(window: int, x: int, y: int, width: int, height: int, percent: int) {
+    og_window.rect(window, x, y, width, height, 48, 58, 74);
+    var fill_width: int = width * percent / 100;
+    if (fill_width < 0) { fill_width = 0; }
+    if (fill_width > width) { fill_width = width; }
+    og_window.rect(window, x, y, fill_width, height, 70, 160, 225);
+}

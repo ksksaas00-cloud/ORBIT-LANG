@@ -1,0 +1,13 @@
+// ORBIT LANG 0.7.12-dev — REV14.1
+// Compiler/IR test: array literal, array for-in, indexing and length.
+
+fn main() -> int {
+    let values: array = [10, 20, 30];
+    var total: int = 0;
+
+    for (value in values) {
+        total += value;
+    }
+
+    return total + len(values);
+}

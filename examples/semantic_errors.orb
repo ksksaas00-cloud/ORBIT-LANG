@@ -1,0 +1,7 @@
+fn main() -> int {
+    let score: int = "high";
+    let score: int = 10;
+    score = 12;
+    print(unknown_name);
+    return 0;
+}

@@ -1,0 +1,18 @@
+fn double_value(value: int) -> int {
+    return value * 2;
+}
+
+fn keep_even(value: int) -> bool {
+    return value % 2 == 0;
+}
+
+fn main() -> int {
+    let values: array = [1, 2, 3, 4, 5, 6];
+    let doubled: array = array_map(values, "double_value");
+    let evens: array = array_filter(values, "keep_even");
+
+    print("Original: " + join(values, ", "));
+    print("Doubled: " + join(doubled, ", "));
+    print("Even: " + join(evens, ", "));
+    return 0;
+}

@@ -1,0 +1,56 @@
+// ORBIT LANG 0.7.6 — arrays, structures and enumerations
+
+struct Vec2 {
+    x: int,
+    y: int
+}
+
+enum ActorState {
+    Idle,
+    Moving,
+    Paused
+}
+
+struct Actor {
+    name: string,
+    position: Vec2,
+    state: ActorState,
+    health: int
+}
+
+fn sum(values: array) -> int {
+    var total: int = 0;
+    for (var i: int = 0; i < len(values); i += 1) {
+        total += values[i];
+    }
+    return total;
+}
+
+fn main() -> int {
+    var scores: array = [10, 20, 30];
+    scores[1] = 25;
+    push(scores, 40);
+    insert(scores, 1, 15);
+
+    let origin: Vec2 = Vec2 { x: 0, y: 0 };
+    var player: Actor = Actor {
+        name: "ORBIT",
+        position: origin,
+        state: ActorState.Moving,
+        health: 100
+    };
+
+    player.position.x = 12;
+    player.health -= 10;
+
+    print("Scores:", scores);
+    print("Count:", len(scores), "Sum:", sum(scores));
+    print("Player:", player.name);
+    print("Position:", player.position.x, player.position.y);
+    print("State:", player.state);
+    print("Health:", player.health);
+    print("Removed:", remove(scores, 0));
+    print("After remove:", scores);
+
+    return 0;
+}

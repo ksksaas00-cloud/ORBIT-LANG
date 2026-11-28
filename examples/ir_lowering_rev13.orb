@@ -1,0 +1,41 @@
+// ORBIT LANG 0.7.12 — REV13 AST-to-IR lowering example.
+// Inspect the verified IR with:
+//   orbitc ir examples/ir_lowering_rev13.orb
+
+fn add(left: int, right: int) -> int {
+    return left + right;
+}
+
+fn choose(flag: bool, left: int, right: int) -> int {
+    if (flag) {
+        return left + right;
+    } else {
+        return left - right;
+    }
+}
+
+fn label(value: int) -> string {
+    return "value=" + "orbit";
+}
+
+fn announce(value: int) -> void {
+    return;
+}
+
+fn repeat_until(flag: bool) -> int {
+    while (flag) {
+        return 7;
+    }
+    return 9;
+}
+
+fn main() -> int {
+    var total: int = add(20, 20);
+    total += 2;
+    announce(total);
+    let description: string = label(total);
+    if (!false) {
+        return choose(total > 0, total, 0);
+    }
+    return 0;
+}

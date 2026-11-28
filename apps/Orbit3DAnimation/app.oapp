@@ -1,0 +1,4 @@
+format=ORBIT_APP
+name=ORBIT 3D Animation
+version=0.1.0
+entry=main.orb

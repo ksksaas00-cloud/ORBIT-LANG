@@ -1,0 +1,8 @@
+import std.io;
+
+fn main() -> int {
+    let name: string = "ORBIT LANG";
+    var version: int = 1;
+    print("Hello from " + name);
+    return 0;
+}

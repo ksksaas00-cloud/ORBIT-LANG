@@ -1,0 +1,19 @@
+// ORBIT GRAPHICS 3D 0.1 — rotating wireframe cube
+fn main() -> int {
+    let window: int = og_window.create("OG-3D 0.1 — rotating cube", 900, 650);
+    var yaw: int = 0;
+
+    while (og_window.poll(window)) {
+        og_window.clear(window, 8, 12, 24);
+        og3d.camera(window, 0, 0, 0, yaw, 0, 90);
+        og3d.cube(window, 0, 0, 7, 3, 40, 170, 255);
+        og_window.present(window);
+        og_window.delay(16);
+
+        yaw += 2;
+        if (yaw >= 360) { yaw = 0; }
+    }
+
+    og_window.close(window);
+    return 0;
+}

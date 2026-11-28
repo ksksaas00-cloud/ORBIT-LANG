@@ -1,0 +1,389 @@
+// ORBIT STUDIO 0.2 — editable source workspace, written in ORBIT LANG.
+// Launch from the project root: orbitc run apps/OrbitStudio/main.orb
+import ui;
+
+fn draw_text_line(window: int, x: int, y: int, value: string, red: int, green: int, blue: int) {
+    og_window.text(window, x, y, value, red, green, blue);
+}
+
+fn main() -> int {
+    let window: int = og_window.create("ORBIT STUDIO 0.2 | ORBIT LANG IDE", 1280, 800);
+    if (window <= 0) {
+        print("ORBIT STUDIO: could not create a graphics window.");
+        return 1;
+    }
+
+    var selected_file: string = "examples/hello.orb";
+    var selected_lines: array = read_lines("examples/hello.orb");
+    if (len(selected_lines) == 0) { push(selected_lines, ""); }
+
+    var all_entries: array = list_dir("examples");
+    var source_files: array = array();
+    var scan_index: int = 0;
+    while (scan_index < len(all_entries)) {
+        let entry: string = get(all_entries, scan_index);
+        let entry_path: string = path_join("examples", entry);
+        if (is_file(entry_path) && path_extension(entry) == ".orb") {
+            push(source_files, entry);
+        }
+        scan_index += 1;
+    }
+
+    var status: string = "Ready | ORBIT LANG 0.7.14-dev REV1";
+    var output_message: string = "Workspace loaded. Select a source file or edit the current file.";
+    var show_terminal: bool = true;
+    var panel_mode: string = "TERMINAL";
+    var explorer_scroll: int = 0;
+    var editor_scroll: int = 0;
+    var editor_column_scroll: int = 0;
+    var cursor_line: int = 0;
+    var cursor_column: int = 0;
+    var editor_focused: bool = true;
+    var dirty: bool = false;
+
+    while (og_window.poll(window)) {
+        let mouse_x: int = og_input.mouse_x(window);
+        let mouse_y: int = og_input.mouse_y(window);
+        let mouse_click: bool = og_input.mouse_pressed(window, 1);
+
+        // Text input is event-based and UTF-8 aware. The editor stores lines as an array.
+        let typed_text: string = og_input.text_input(window);
+        if (editor_focused && len(typed_text) > 0) {
+            let old_line: string = get(selected_lines, cursor_line);
+            let left_part: string = substring(old_line, 0, cursor_column);
+            let right_part: string = substring(old_line, cursor_column, len(old_line) - cursor_column);
+            set(selected_lines, cursor_line, left_part + typed_text + right_part);
+            cursor_column += len(typed_text);
+            dirty = true;
+        }
+
+        // Toolbar and function shortcuts.
+        if (og_input.key_pressed(window, "F5")) {
+            status = "Run requested: orbitc run " + selected_file;
+            output_message = "Run in the project terminal: orbitc run " + selected_file + ". Save with F9 first if the buffer has unsaved edits.";
+        }
+        if (og_input.key_pressed(window, "F6")) {
+            status = "Check requested: orbitc check " + selected_file;
+            output_message = "Check in the project terminal: orbitc check " + selected_file + ". Save with F9 first if the buffer has unsaved edits.";
+        }
+        if (og_input.key_pressed(window, "F7")) {
+            if (dirty) {
+                status = "Reload blocked: save unsaved changes first";
+                output_message = "Press F9 to save, or save the file externally before reloading.";
+            } else {
+                selected_lines = read_lines(selected_file);
+                if (len(selected_lines) == 0) { push(selected_lines, ""); }
+                cursor_line = 0;
+                cursor_column = 0;
+                editor_scroll = 0;
+                editor_column_scroll = 0;
+                status = "Reloaded " + selected_file;
+                output_message = "File contents reloaded from disk.";
+            }
+        }
+        if (og_input.key_pressed(window, "F8")) { show_terminal = !show_terminal; }
+        if (og_input.key_pressed(window, "F9")) {
+            if (write_lines(selected_file, selected_lines)) {
+                dirty = false;
+                status = "Saved " + selected_file;
+                output_message = "Saved changes to disk.";
+            } else {
+                status = "Save failed: " + selected_file;
+                output_message = "The runtime reported that the file could not be written.";
+            }
+        }
+
+        // Editing keys are active only while the source editor has focus.
+        if (editor_focused) {
+            let active_line: string = get(selected_lines, cursor_line);
+            let active_length: int = len(active_line);
+
+            if (og_input.key_pressed(window, "Backspace")) {
+                if (cursor_column > 0) {
+                    let left_part: string = substring(active_line, 0, cursor_column - 1);
+                    let right_part: string = substring(active_line, cursor_column, active_length - cursor_column);
+                    set(selected_lines, cursor_line, left_part + right_part);
+                    cursor_column -= 1;
+                    dirty = true;
+                } else if (cursor_line > 0) {
+                    let previous_line: string = get(selected_lines, cursor_line - 1);
+                    cursor_column = len(previous_line);
+                    set(selected_lines, cursor_line - 1, previous_line + active_line);
+                    remove(selected_lines, cursor_line);
+                    cursor_line -= 1;
+                    dirty = true;
+                }
+            }
+
+            if (og_input.key_pressed(window, "Delete")) {
+                if (cursor_column < active_length) {
+                    let left_part: string = substring(active_line, 0, cursor_column);
+                    let right_part: string = substring(active_line, cursor_column + 1, active_length - cursor_column - 1);
+                    set(selected_lines, cursor_line, left_part + right_part);
+                    dirty = true;
+                } else if (cursor_line + 1 < len(selected_lines)) {
+                    let next_line: string = get(selected_lines, cursor_line + 1);
+                    set(selected_lines, cursor_line, active_line + next_line);
+                    remove(selected_lines, cursor_line + 1);
+                    dirty = true;
+                }
+            }
+
+            if (og_input.key_pressed(window, "Return")) {
+                let current: string = get(selected_lines, cursor_line);
+                let left_part: string = substring(current, 0, cursor_column);
+                let right_part: string = substring(current, cursor_column, len(current) - cursor_column);
+                set(selected_lines, cursor_line, left_part);
+                insert(selected_lines, cursor_line + 1, right_part);
+                cursor_line += 1;
+                cursor_column = 0;
+                dirty = true;
+            }
+            if (og_input.key_pressed(window, "Tab")) {
+                let current: string = get(selected_lines, cursor_line);
+                let left_part: string = substring(current, 0, cursor_column);
+                let right_part: string = substring(current, cursor_column, len(current) - cursor_column);
+                set(selected_lines, cursor_line, left_part + "    " + right_part);
+                cursor_column += 4;
+                dirty = true;
+            }
+
+            if (og_input.key_pressed(window, "Left")) {
+                if (cursor_column > 0) { cursor_column -= 1; }
+                else if (cursor_line > 0) {
+                    cursor_line -= 1;
+                    cursor_column = len(get(selected_lines, cursor_line));
+                }
+            }
+            if (og_input.key_pressed(window, "Right")) {
+                let current: string = get(selected_lines, cursor_line);
+                if (cursor_column < len(current)) { cursor_column += 1; }
+                else if (cursor_line + 1 < len(selected_lines)) {
+                    cursor_line += 1;
+                    cursor_column = 0;
+                }
+            }
+            if (og_input.key_pressed(window, "Up") && cursor_line > 0) {
+                cursor_line -= 1;
+                let new_length: int = len(get(selected_lines, cursor_line));
+                if (cursor_column > new_length) { cursor_column = new_length; }
+            }
+            if (og_input.key_pressed(window, "Down") && cursor_line + 1 < len(selected_lines)) {
+                cursor_line += 1;
+                let new_length: int = len(get(selected_lines, cursor_line));
+                if (cursor_column > new_length) { cursor_column = new_length; }
+            }
+            if (og_input.key_pressed(window, "Home")) { cursor_column = 0; }
+            if (og_input.key_pressed(window, "End")) { cursor_column = len(get(selected_lines, cursor_line)); }
+            if (og_input.key_pressed(window, "PageUp")) {
+                cursor_line -= 20;
+                if (cursor_line < 0) { cursor_line = 0; }
+                let new_length: int = len(get(selected_lines, cursor_line));
+                if (cursor_column > new_length) { cursor_column = new_length; }
+            }
+            if (og_input.key_pressed(window, "PageDown")) {
+                cursor_line += 20;
+                if (cursor_line >= len(selected_lines)) { cursor_line = len(selected_lines) - 1; }
+                let new_length: int = len(get(selected_lines, cursor_line));
+                if (cursor_column > new_length) { cursor_column = new_length; }
+            }
+        } else {
+            if (og_input.key_pressed(window, "Up")) {
+                explorer_scroll -= 1;
+                if (explorer_scroll < 0) { explorer_scroll = 0; }
+            }
+            if (og_input.key_pressed(window, "Down") && len(source_files) > 0) {
+                explorer_scroll += 1;
+                if (explorer_scroll > len(source_files) - 1) { explorer_scroll = len(source_files) - 1; }
+            }
+        }
+
+        // Clicking a source row selects and loads it.
+        var file_row: int = 0;
+        var file_index: int = explorer_scroll;
+        while (file_index < len(source_files) && file_row < 23) {
+            let entry: string = get(source_files, file_index);
+            let row_y: int = 144 + file_row * 24;
+            if (mouse_click && mouse_x >= 60 && mouse_x <= 296 && mouse_y >= row_y - 4 && mouse_y <= row_y + 18) {
+                if (dirty) {
+                    status = "File switch blocked: save unsaved changes first";
+                    output_message = "Press F9 to save the current file before opening another one.";
+                } else {
+                    selected_file = path_join("examples", entry);
+                    selected_lines = read_lines(selected_file);
+                    if (len(selected_lines) == 0) { push(selected_lines, ""); }
+                    cursor_line = 0;
+                    cursor_column = 0;
+                    editor_scroll = 0;
+                    editor_column_scroll = 0;
+                    editor_focused = true;
+                    status = "Opened " + selected_file;
+                    output_message = "Loaded source file from Explorer.";
+                }
+            }
+            file_index += 1;
+            file_row += 1;
+        }
+
+        // Clicking the editor places the caret. Clicks elsewhere move focus to Explorer.
+        if (mouse_click && mouse_x >= 302 && mouse_x <= 1278 && mouse_y >= 126 &&
+            ((!show_terminal && mouse_y <= 748) || (show_terminal && mouse_y < 580))) {
+            editor_focused = true;
+            let visible_line: int = (mouse_y - 126) / 18;
+            cursor_line = editor_scroll + visible_line;
+            if (cursor_line >= len(selected_lines)) { cursor_line = len(selected_lines) - 1; }
+            if (cursor_line < 0) { cursor_line = 0; }
+            cursor_column = (mouse_x - 366) / 8 + editor_column_scroll;
+            if (cursor_column < 0) { cursor_column = 0; }
+            let clicked_length: int = len(get(selected_lines, cursor_line));
+            if (cursor_column > clicked_length) { cursor_column = clicked_length; }
+        }
+        if (mouse_click && mouse_x >= 52 && mouse_x <= 300 && mouse_y >= 80 && mouse_y <= 750) {
+            editor_focused = false;
+        }
+        if (mouse_click && show_terminal && mouse_x >= 302 && mouse_y >= 580 && mouse_y <= 748) {
+            editor_focused = false;
+        }
+
+        // Keep the caret visible in the editor viewport.
+        var visible_rows: int = 23;
+        if (!show_terminal) { visible_rows = 33; }
+        if (cursor_line < editor_scroll) { editor_scroll = cursor_line; }
+        if (cursor_line >= editor_scroll + visible_rows) { editor_scroll = cursor_line - visible_rows + 1; }
+        if (editor_scroll < 0) { editor_scroll = 0; }
+        let caret_line: string = get(selected_lines, cursor_line);
+        if (cursor_column < editor_column_scroll) { editor_column_scroll = cursor_column; }
+        if (cursor_column >= editor_column_scroll + 112) { editor_column_scroll = cursor_column - 111; }
+        if (editor_column_scroll > len(caret_line)) { editor_column_scroll = len(caret_line); }
+
+        // Draw the IDE.
+        og_window.clear(window, 15, 18, 25);
+        og_window.rect(window, 0, 0, 1280, 42, 25, 30, 42);
+        draw_text_line(window, 16, 15, "ORBIT STUDIO", 125, 195, 255);
+        draw_text_line(window, 166, 15, "File   Edit   Selection   View   Run   Help", 195, 205, 220);
+        if (ui_button(window, 650, 7, 66, 28, "Save F9")) {
+            if (write_lines(selected_file, selected_lines)) {
+                dirty = false;
+                status = "Saved " + selected_file;
+                output_message = "Saved changes to disk.";
+            } else {
+                status = "Save failed: " + selected_file;
+                output_message = "The runtime reported that the file could not be written.";
+            }
+        }
+        if (ui_button(window, 722, 7, 66, 28, "Run F5")) {
+            status = "Run requested: orbitc run " + selected_file;
+            output_message = "Run in the project terminal: orbitc run " + selected_file + ". Save with F9 first if the buffer has unsaved edits.";
+        }
+        if (ui_button(window, 794, 7, 78, 28, "Check F6")) {
+            status = "Check requested: orbitc check " + selected_file;
+            output_message = "Check in the project terminal: orbitc check " + selected_file + ". Save with F9 first if the buffer has unsaved edits.";
+        }
+        if (ui_button(window, 878, 7, 72, 28, "Reload")) {
+            if (dirty) {
+                status = "Reload blocked: save unsaved changes first";
+                output_message = "Press F9 to save before reloading the file.";
+            } else {
+                selected_lines = read_lines(selected_file);
+                if (len(selected_lines) == 0) { push(selected_lines, ""); }
+                cursor_line = 0;
+                cursor_column = 0;
+                editor_scroll = 0;
+                editor_column_scroll = 0;
+                status = "Reloaded " + selected_file;
+                output_message = "File contents reloaded from disk.";
+            }
+        }
+        if (ui_button(window, 956, 7, 92, 28, "Terminal F8")) { show_terminal = !show_terminal; }
+        draw_text_line(window, 1100, 15, "REV14.1", 135, 160, 190);
+
+        // Activity rail and Explorer.
+        og_window.rect(window, 0, 42, 52, 710, 20, 24, 34);
+        og_window.rect(window, 12, 58, 28, 28, 55, 110, 178);
+        draw_text_line(window, 20, 68, "E", 255, 255, 255);
+        og_window.rect(window, 12, 102, 28, 28, 42, 48, 62);
+        draw_text_line(window, 20, 112, "S", 170, 180, 196);
+        og_window.rect(window, 12, 146, 28, 28, 42, 48, 62);
+        draw_text_line(window, 20, 156, "B", 170, 180, 196);
+        ui_panel(window, 52, 42, 250, 710, "EXPLORER");
+        draw_text_line(window, 66, 94, "WORKSPACE", 130, 166, 218);
+        draw_text_line(window, 66, 118, "v  examples", 205, 211, 224);
+        var draw_index: int = explorer_scroll;
+        var draw_row: int = 0;
+        while (draw_index < len(source_files) && draw_row < 23) {
+            let entry: string = get(source_files, draw_index);
+            let entry_path: string = path_join("examples", entry);
+            let row_y: int = 144 + draw_row * 24;
+            if (entry_path == selected_file) {
+                og_window.rect(window, 60, row_y - 4, 234, 22, 45, 75, 112);
+            }
+            draw_text_line(window, 78, row_y, "orb", 105, 165, 220);
+            draw_text_line(window, 112, row_y, entry, 210, 216, 228);
+            draw_index += 1;
+            draw_row += 1;
+        }
+        draw_text_line(window, 66, 716, "SOURCE FILES", 115, 135, 160);
+
+        // Editor tab and canvas.
+        og_window.rect(window, 302, 42, 978, 38, 27, 32, 43);
+        og_window.rect(window, 310, 48, 340, 30, 35, 43, 57);
+        draw_text_line(window, 324, 59, path_filename(selected_file), 226, 232, 242);
+        if (dirty) { draw_text_line(window, 620, 59, "*", 255, 190, 95); }
+        draw_text_line(window, 1120, 59, "ORBIT", 120, 190, 255);
+        var editor_height: int = 500;
+        if (!show_terminal) { editor_height = 672; }
+        og_window.rect(window, 302, 80, 978, editor_height, 17, 21, 29);
+        draw_text_line(window, 322, 96, selected_file, 110, 150, 190);
+
+        var code_index: int = editor_scroll;
+        var code_row: int = 0;
+        var code_y: int = 126;
+        while (code_index < len(selected_lines) && code_row < visible_rows) {
+            let source_line: string = get(selected_lines, code_index);
+            var shown_line: string = source_line;
+            if (len(shown_line) > 112) { shown_line = substring(shown_line, 0, 112); }
+            draw_text_line(window, 322, code_y, to_string(code_index + 1), 88, 108, 136);
+            draw_text_line(window, 366, code_y, shown_line, 207, 216, 229);
+            if (editor_focused && code_index == cursor_line) {
+                og_window.rect(window, 364 + cursor_column * 8, code_y - 1, 2, 12, 105, 190, 255);
+            }
+            code_index += 1;
+            code_row += 1;
+            code_y += 18;
+        }
+        if (len(selected_lines) == 0) { draw_text_line(window, 366, 130, "// Empty file", 125, 145, 170); }
+
+        // Bottom panel.
+        if (show_terminal) {
+            og_window.rect(window, 302, 580, 978, 172, 23, 28, 38);
+            if (ui_button(window, 314, 588, 92, 26, "TERMINAL")) { panel_mode = "TERMINAL"; }
+            if (ui_button(window, 412, 588, 92, 26, "PROBLEMS")) { panel_mode = "PROBLEMS"; }
+            if (ui_button(window, 510, 588, 78, 26, "OUTPUT")) { panel_mode = "OUTPUT"; }
+            draw_text_line(window, 322, 630, "ORBIT STUDIO 0.2", 175, 190, 215);
+            if (panel_mode == "TERMINAL") {
+                draw_text_line(window, 322, 654, "> " + output_message, 115, 205, 150);
+                draw_text_line(window, 322, 682, "Run/Check commands are shown here; process capture is planned for a later stage.", 130, 145, 166);
+            } else if (panel_mode == "PROBLEMS") {
+                draw_text_line(window, 322, 654, "No diagnostics loaded in this panel yet.", 185, 195, 210);
+                draw_text_line(window, 322, 682, "Use Check F6 in the external project terminal for now.", 130, 145, 166);
+            } else {
+                draw_text_line(window, 322, 654, output_message, 185, 195, 210);
+                draw_text_line(window, 322, 682, "File: " + selected_file, 130, 145, 166);
+            }
+            draw_text_line(window, 322, 716, "F5 Run  F6 Check  F7 Reload  F8 Panel  F9 Save", 155, 169, 190);
+        }
+
+        // Status bar.
+        og_window.rect(window, 0, 752, 1280, 48, 35, 91, 145);
+        var status_text: string = status;
+        if (dirty) { status_text = status_text + "  |  UNSAVED"; }
+        draw_text_line(window, 14, 770, status_text, 255, 255, 255);
+        draw_text_line(window, 1050, 770, "Ln " + to_string(cursor_line + 1) + "  Col " + to_string(cursor_column + 1), 230, 238, 248);
+
+        og_window.present(window);
+        og_window.delay(16);
+    }
+
+    og_window.close(window);
+    return 0;
+}

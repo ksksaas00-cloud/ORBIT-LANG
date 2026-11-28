@@ -1,0 +1,29 @@
+fn show_int(value: int) {
+    print("int:", value);
+}
+
+fn show_text(value: string) {
+    print("text:", value);
+}
+
+fn main() -> int {
+    let wall_ids: array = [10, 20, 30];
+    let first_wall = get(wall_ids, 0);
+    show_int(first_wall);
+
+    var generated_ids: array = array();
+    push(generated_ids, 40);
+    push(generated_ids, 50);
+    show_int(get(generated_ids, 1));
+    show_int(pop(generated_ids));
+
+    let words: array = split("ORBIT,LANG,REV8", ",");
+    show_text(get(words, 0));
+
+    let combined: array = array_concat([1, 2], [3.5]);
+    let promoted_value: float = get(combined, 0);
+    print("numeric promotion:", promoted_value);
+
+    print("REV8 Stage 3 typed get complete.");
+    return 0;
+}

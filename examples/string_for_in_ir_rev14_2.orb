@@ -1,0 +1,12 @@
+fn collectCharacters() -> string {
+    var result: string = "";
+    for (character in "Aé🙂") {
+        result += character;
+    }
+    return result;
+}
+
+fn main() -> int {
+    let collected: string = collectCharacters();
+    return len(collected);
+}

@@ -1,0 +1,14 @@
+// ORBIT LANG 0.7.14 DEV REV2: mutable local across a branch.
+fn choose(flag: bool) -> int {
+    var result: int = 10;
+    if (flag) {
+        result = 20;
+    } else {
+        result = 30;
+    }
+    return result;
+}
+
+fn main() -> int {
+    return choose(true);
+}

@@ -1,0 +1,22 @@
+struct Chunk {
+    heights: array
+}
+
+// This function intentionally appears before main(): struct field type
+// inference must not depend on function declaration order.
+fn dump_chunk(chunk: Chunk) {
+    for (height in chunk.heights) {
+        print(height);
+    }
+}
+
+fn main() -> int {
+    var chunk = Chunk { heights: [10, 20, 30, 40] };
+    set(chunk.heights, 2, 99);
+    dump_chunk(chunk);
+    print(get(chunk.heights, 2));
+
+    let label = to_string(42);
+    write_text("world.txt", label);
+    return 0;
+}

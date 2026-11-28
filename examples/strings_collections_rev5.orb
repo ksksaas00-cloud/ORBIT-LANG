@@ -1,0 +1,21 @@
+fn main() -> int {
+    let title: string = "Привет, ORBIT!";
+    print("Code points: ", len(title));
+    print("Reversed: ", reverse(title));
+    print("Part: ", substring(title, 0, 6));
+    print("First character: ", char_at(title, 0));
+
+    let words: array = split("red,,green,blue,", ",");
+    print("Split fields: ", len(words));
+    print("Joined: ", join(words, " / "));
+
+    let first: array = [10, 20, 30];
+    let second: array = [40, 50];
+    let all: array = array_concat(first, second);
+    let middle: array = array_slice(all, 1, 4);
+    print("All: ", join(all, ", "));
+    print("Middle: ", join(middle, ", "));
+    print("Reversed copy: ", join(reverse(all), ", "));
+    print("Original remains: ", join(first, ", "));
+    return 0;
+}

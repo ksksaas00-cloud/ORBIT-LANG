@@ -1,0 +1,25 @@
+fn calculate(value: int) -> int {
+    return value * 3 + 1;
+}
+
+fn main() -> int {
+    var values: array = array();
+    array_reserve(values, 128);
+
+    var total: int = 0;
+    for (var i: int = 0; i < 100; i += 1) {
+        let result: int = calculate(i);
+        push(values, result);
+        total += result;
+    }
+
+    print("items:", len(values));
+    print("capacity:", array_capacity(values));
+    print("total:", total);
+    print("estimated memory:", orbit.resources.estimated_bytes());
+    orbit.profiler.report();
+
+    array_shrink_to_fit(values);
+    print("capacity after shrink request:", array_capacity(values));
+    return 0;
+}

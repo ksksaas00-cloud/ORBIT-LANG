@@ -1,0 +1,19 @@
+// ORBIT LANG 0.7.12-dev — REV8 for-in demonstration
+fn main() -> int {
+    let walls: array = [10, 20, 30, 40];
+    var total: int = 0;
+
+    for (wall in walls) {
+        total += wall;
+        print("wall:", wall);
+    }
+
+    print("total:", total);
+
+    let message: string = "ORBIT LANG — Привет!";
+    for (ch in message) {
+        print(ch);
+    }
+
+    return 0;
+}

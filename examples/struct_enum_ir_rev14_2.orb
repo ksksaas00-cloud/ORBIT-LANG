@@ -1,0 +1,13 @@
+struct Person { name: string, age: int }
+enum Status { Offline, Online, Busy }
+
+fn currentStatus() -> Status {
+    return Status.Online;
+}
+
+fn main() -> int {
+    var person: Person = Person { name: "Ada", age: 37 };
+    person.age = 38;
+    let status: Status = currentStatus();
+    return person.age + len(person.name);
+}

@@ -1,0 +1,5 @@
+fn main() -> int {
+    var value: int = 20;
+    value = value + 22;
+    return value;
+}

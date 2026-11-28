@@ -1,0 +1,6 @@
+fn main() -> int {
+  let items: );
+ items: array = split("a,,b,", ",");
+  print(join(reversems: );
+  pr 0;
+}

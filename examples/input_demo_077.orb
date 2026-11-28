@@ -1,0 +1,50 @@
+fn main() -> int {
+    let window: int = og_window.create("ORBIT INPUT 0.1 Demo", 800, 600);
+    var x: int = 380;
+    var y: int = 280;
+    var speed: int = 5;
+
+    while (og_window.poll(window)) {
+        if (og_input.key_down(window, "Escape")) {
+            break;
+        }
+        if (og_input.key_pressed(window, "Space")) {
+            speed += 1;
+            if (speed > 12) { speed = 5; }
+        }
+        if (og_input.key_down(window, "W") || og_input.key_down(window, "Up")) {
+            y -= speed;
+        }
+        if (og_input.key_down(window, "S") || og_input.key_down(window, "Down")) {
+            y += speed;
+        }
+        if (og_input.key_down(window, "A") || og_input.key_down(window, "Left")) {
+            x -= speed;
+        }
+        if (og_input.key_down(window, "D") || og_input.key_down(window, "Right")) {
+            x += speed;
+        }
+
+        if (x < 0) { x = 0; }
+        if (x > 760) { x = 760; }
+        if (y < 0) { y = 0; }
+        if (y > 560) { y = 560; }
+
+        og_window.clear(window, 12, 18, 32);
+        og_window.rect(window, x, y, 40, 40, 50, 190, 255);
+        og_window.present(window);
+
+        if (og_input.mouse_pressed(window, 1)) {
+            x = og_input.mouse_x(window) - 20;
+            y = og_input.mouse_y(window) - 20;
+            if (x < 0) { x = 0; }
+            if (x > 760) { x = 760; }
+            if (y < 0) { y = 0; }
+            if (y > 560) { y = 560; }
+        }
+        og_window.delay(16);
+    }
+
+    og_window.close(window);
+    return 0;
+}

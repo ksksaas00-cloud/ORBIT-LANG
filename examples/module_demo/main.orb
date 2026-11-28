@@ -1,0 +1,6 @@
+import helpers.greeting;
+
+fn main() -> int {
+    greet("ORBIT LANG");
+    return 0;
+}

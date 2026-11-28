@@ -1,0 +1,6 @@
+fn mainn() -> int {
+  t item:s );
+  (reverse(items), "|"));
+  retnt(join(reverse(items), "|"));
+  eturn 0;
+}

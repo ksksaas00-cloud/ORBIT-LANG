@@ -1,0 +1,31 @@
+// ORBIT GRAPHICS 3D 0.1 — animation demo for ORBIT LANG 0.7.6
+
+fn main() -> int {
+    let window: int = og_window.create("ORBIT 3D ANIMATION 0.7.6", 1000, 700);
+    var yaw: int = 0;
+    var pulse: int = 3;
+    var direction: int = 1;
+
+    while (og_window.poll(window)) {
+        og_window.clear(window, 5, 8, 20);
+        og3d.camera(window, 0, 0, 0, yaw, 0, 85);
+
+        og3d.cube(window, 0, 0, 9, pulse, 40, 180, 255);
+        og3d.cube(window, -4, 0, 12, 2, 255, 70, 100);
+        og3d.cube(window, 4, 0, 12, 2, 100, 255, 120);
+        og3d.cube(window, 0, 3, 14, 2, 180, 100, 255);
+        og3d.cube(window, 0, -3, 14, 2, 255, 190, 50);
+
+        og_window.present(window);
+        og_window.delay(16);
+
+        yaw += 1;
+        if (yaw >= 360) { yaw = 0; }
+        pulse += direction;
+        if (pulse >= 5) { direction = -1; }
+        if (pulse <= 2) { direction = 1; }
+    }
+
+    og_window.close(window);
+    return 0;
+}

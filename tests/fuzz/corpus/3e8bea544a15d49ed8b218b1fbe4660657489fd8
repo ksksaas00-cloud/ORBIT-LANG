@@ -1,0 +1,4 @@
+fn main() -> int {
+print(join(reverse(items), "|X"));
+  return 0D
+}
