@@ -1,0 +1,67 @@
+import math_utils;
+
+struct Block {
+    x: float,
+    y: float,
+    z: float,
+    handle: int
+}
+
+struct Chunk {
+    x: float,
+    z: float,
+    blocks: array
+}
+
+fn generate_world(size: int, grass_m: int, dirt_m: int, stone_m: int, water_m: int) -> array {
+    let dummy_block = Block { x: 0.0, y: 0.0, z: 0.0, handle: 0 };
+    let dummy_chunk = Chunk { x: 0.0, z: 0.0, blocks: [dummy_block] };
+    
+    var chunks = [dummy_chunk]; // НЕ очищаем, оставляем dummy для типизации
+    
+    var chunk_size = 4;
+    var num_chunks = size / chunk_size;
+
+    var cx = 0;
+    while (cx < num_chunks) {
+        var cz = 0;
+        while (cz < num_chunks) {
+            var chunk_blocks = [dummy_block]; // НЕ очищаем
+            
+            var x_start = cx * chunk_size;
+            var z_start = cz * chunk_size;
+            var x = 0;
+            while (x < chunk_size) {
+                var z = 0;
+                while (z < chunk_size) {
+                    let wx = x_start + x;
+                    let wz = z_start + z;
+                    
+                    let h_float = sin(to_float(wx) * 0.4) * 2.0 + cos(to_float(wz) * 0.4) * 2.0 + 4.0;
+                    let h = to_int(floor(h_float));
+                    
+                    var y = h - 1;
+                    if (y < 0) { y = 0; }
+                    
+                    while (y <= h) {
+                        var current_mesh = grass_m;
+                        if (y == 0) { current_mesh = water_m; }
+                        else if (y < h) { current_mesh = dirt_m; }
+                        
+                        let inst = og3d_asset.Spawn(current_mesh, to_float(wx), to_float(y), to_float(wz));
+                        push(chunk_blocks, Block { x: to_float(wx), y: to_float(y), z: to_float(wz), handle: inst });
+                        y = y + 1;
+                    }
+                    z = z + 1;
+                }
+                x = x + 1;
+            }
+            let center_x = to_float(x_start) + 2.0;
+            let center_z = to_float(z_start) + 2.0;
+            push(chunks, Chunk { x: center_x, z: center_z, blocks: chunk_blocks });
+            cz = cz + 1;
+        }
+        cx = cx + 1;
+    }
+    return chunks;
+}

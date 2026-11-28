@@ -1,0 +1,131 @@
+import math_utils;
+
+struct Block {
+    x: float,
+    y: float,
+    z: float,
+    handle: int
+}
+
+struct Chunk {
+    x: float,
+    z: float,
+    blocks: array
+}
+
+fn main() -> int {
+    let window: int = og_window.create("NOVA VOXEL IR", 1280, 720);
+    
+    let grass_m = og3d_asset.Load("apps/NovaWorld/assets/grass.orbasset");
+    let dirt_m = og3d_asset.Load("apps/NovaWorld/assets/dirt.orbasset");
+    let stone_m = og3d_asset.Load("apps/NovaWorld/assets/stone.orbasset");
+    let water_m = og3d_asset.Load("apps/NovaWorld/assets/water.orbasset");
+
+    let dummy_block = Block { x: 0.0, y: 0.0, z: 0.0, handle: 0 };
+    let dummy_chunk = Chunk { x: 0.0, z: 0.0, blocks: [dummy_block] };
+    var chunks = [dummy_chunk];
+    
+    var chunk_size = 4;
+    var num_chunks = 3;
+
+    var cx = 0;
+    while (cx < num_chunks) {
+        var cz = 0;
+        while (cz < num_chunks) {
+            var chunk_blocks = [dummy_block];
+            
+            var x_start = cx * chunk_size;
+            var z_start = cz * chunk_size;
+            var x = 0;
+            while (x < chunk_size) {
+                var z = 0;
+                while (z < chunk_size) {
+                    let wx = x_start + x;
+                    let wz = z_start + z;
+                    
+                    let h_float = sin(to_float(wx) * 0.4) * 2.0 + cos(to_float(wz) * 0.4) * 2.0 + 4.0;
+                    let h = to_int(floor(h_float));
+                    
+                    var y = h - 1;
+                    if (y < 0) { y = 0; }
+                    
+                    while (y <= h) {
+                        var current_mesh = grass_m;
+                        if (y == 0) { current_mesh = water_m; }
+                        else if (y < h) { current_mesh = dirt_m; }
+                        
+                        let inst = og3d_asset.Spawn(current_mesh, to_float(wx), to_float(y), to_float(wz));
+                        push(chunk_blocks, Block { x: to_float(wx), y: to_float(y), z: to_float(wz), handle: inst });
+                        y = y + 1;
+                    }
+                    z = z + 1;
+                }
+                x = x + 1;
+            }
+            let center_x = to_float(x_start) + 2.0;
+            let center_z = to_float(z_start) + 2.0;
+            push(chunks, Chunk { x: center_x, z: center_z, blocks: chunk_blocks });
+            cz = cz + 1;
+        }
+        cx = cx + 1;
+    }
+
+    print("=== SPAWN STATS ===");
+    print("Assets: ");
+    print(og3d_asset.AssetCount());
+    print("Instances: ");
+    print(og3d_asset.InstanceCount());
+    print("===================");
+    
+    var px = 6.0;
+    var py = 10.0;
+    var pz = -10.0;
+    var yaw = 0.0;
+    var pitch = -15.0;
+    var speed = 0.4;
+    var frame_count = 0;
+
+    while (og_window.poll(window)) {
+        if (og_input.key_down(window, "W")) { pz = pz + speed; }
+        if (og_input.key_down(window, "S")) { pz = pz - speed; }
+        if (og_input.key_down(window, "A")) { px = px - speed; }
+        if (og_input.key_down(window, "D")) { px = px + speed; }
+        if (og_input.key_down(window, "Left")) { yaw = yaw - 2.0; }
+        if (og_input.key_down(window, "Right")) { yaw = yaw + 2.0; }
+        if (og_input.key_down(window, "Up")) { pitch = pitch + 2.0; }
+        if (og_input.key_down(window, "Down")) { pitch = pitch - 2.0; }
+        if (pitch > 85.0) { pitch = 85.0; }
+        if (pitch < -85.0) { pitch = -85.0; }
+        if (og_input.key_down(window, "Space")) { py = py + speed; }
+        if (og_input.key_down(window, "Q")) { py = py - speed; }
+
+        og_window.clear(window, 135, 206, 235);
+        og3d.camera(window, px, py, pz, yaw, pitch, 75.0);
+        
+        var ci = 0;
+        while (ci < len(chunks)) {
+            let c = get(chunks, ci);
+            var bi = 0;
+            while (bi < len(c.blocks)) {
+                let b = get(c.blocks, bi);
+                if (b.handle > 0) {
+                    og3d_asset.Draw(window, b.handle);
+                }
+                bi = bi + 1;
+            }
+            ci = ci + 1;
+        }
+        
+        og_window.present(window);
+        og_window.delay(16);
+
+        // Защита от бесконечного цикла в IR
+        frame_count = frame_count + 1;
+        if (frame_count >= 60) {
+            break;
+        }
+    }
+    
+    og_window.close(window);
+    return 0;
+}

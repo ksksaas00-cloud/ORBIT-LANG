@@ -1,0 +1,50 @@
+// main.orb
+import world_gen;
+import math_utils;
+
+fn main() -> int {
+    let window: int = og_window.create("NOVA VOXEL IR", 1280, 720);
+    
+    let grass_m = og3d_asset.Load("assets/grass.orbasset");
+    let dirt_m = og3d_asset.Load("assets/dirt.orbasset");
+    let stone_m = og3d_asset.Load("assets/stone.orbasset");
+    let water_m = og3d_asset.Load("assets/water.orbasset");
+
+    let chunks = generate_world(12, grass_m, dirt_m, stone_m, water_m);
+    
+    var px = 6.0;
+    var py = 10.0;
+    var pz = -10.0;
+    var yaw = 0.0;
+    var pitch = -15.0;
+    var speed = 0.4;
+
+    while (og_window.poll(window)) {
+        if (og_input.key_down(window, "W")) { pz = pz + speed; }
+        if (og_input.key_down(window, "S")) { pz = pz - speed; }
+        if (og_input.key_down(window, "A")) { px = px - speed; }
+        if (og_input.key_down(window, "D")) { px = px + speed; }
+        if (og_input.key_down(window, "Left")) { yaw = yaw - 2.0; }
+        if (og_input.key_down(window, "Right")) { yaw = yaw + 2.0; }
+        if (og_input.key_down(window, "Up")) { pitch = pitch + 2.0; }
+        if (og_input.key_down(window, "Down")) { pitch = pitch - 2.0; }
+        if (pitch > 85.0) { pitch = 85.0; }
+        if (pitch < -85.0) { pitch = -85.0; }
+        if (og_input.key_down(window, "Space")) { py = py + speed; }
+        if (og_input.key_down(window, "Q")) { py = py - speed; }
+
+        og_window.clear(window, 135, 206, 235);
+        og3d.camera(window, px, py, pz, yaw, pitch, 75.0);
+        
+        for (c in chunks) {
+            for (b in c.blocks) {
+                og3d_asset.Draw(window, b.handle);
+            }
+        }
+        
+        og_window.present(window);
+        og_window.delay(16);
+    }
+    
+    return 0;
+}
